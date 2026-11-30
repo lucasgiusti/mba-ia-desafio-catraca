@@ -21,7 +21,7 @@ function formValues(event) {
   };
 }
 
-function renderManage(res, status, { values, errors = {}, error = null } = {}) {
+export function renderManage(res, status, { values, errors = {}, error = null } = {}) {
   const event = res.locals.event;
   res.status(status).render('organizer/manage', {
     title: event.name,
