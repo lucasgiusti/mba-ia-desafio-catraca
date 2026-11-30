@@ -55,13 +55,13 @@
         "F02",
         "F03"
       ],
-      "status": "implemented",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/F04-compra-na-vitrine-e-meus-ingressos/eval-report-2026-11-30T14-19-16Z.md",
       "started_at": "2026-11-30T14:13:27Z",
-      "updated_at": "2026-11-30T14:17:19Z",
-      "completed_at": null
+      "updated_at": "2026-11-30T14:25:59Z",
+      "completed_at": "2026-11-30T14:25:59Z"
     },
     "F05": {
       "name": "Cancelamento",
