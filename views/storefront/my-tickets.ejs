@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<h1>Meus ingressos</h1>
+<% if (tickets.length === 0) { %>
+<p>Você ainda não tem ingressos.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr><th>Evento</th><th>Status</th><th>Código</th></tr>
+  </thead>
+  <tbody>
+<% for (const t of tickets) { %>
+    <tr><td><%= t.eventName %></td><td><%= t.statusLabel %></td><td><%= t.code %></td></tr>
+<% } %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>
