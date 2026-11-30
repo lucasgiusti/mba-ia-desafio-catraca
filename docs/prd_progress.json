@@ -88,12 +88,12 @@
         "F03",
         "F05"
       ],
-      "status": "pending",
+      "status": "implementing",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-30T13:11:16Z",
+      "started_at": "2026-11-30T14:37:49Z",
+      "updated_at": "2026-11-30T14:37:49Z",
       "completed_at": null
     },
     "F07": {
