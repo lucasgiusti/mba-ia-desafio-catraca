@@ -1,5 +1,8 @@
 <%- include('partials/header') %>
 <h1>Eventos</h1>
+<% if (locals.errorMessage) { %>
+<p role="alert"><%= errorMessage %></p>
+<% } %>
 <% if (events.length === 0) { %>
 <p>Nenhum evento à venda</p>
 <% } %>
