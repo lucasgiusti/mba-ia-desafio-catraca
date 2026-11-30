@@ -59,3 +59,9 @@ test('F02 validação: mensagens de cada campo', () => {
   }
   assert.equal(capacityBelowOccupiedMessage(2), 'A lotação não pode ser menor que as vagas ocupadas (2)');
 });
+
+test('F02 validação: campo repetido vale a última ocorrência', () => {
+  const { errors, values } = validateEvent({ ...valid, name: ['Jazz', ''] }, NOW);
+  assert.equal(values.name, '');
+  assert.deepEqual(errors, { name: MESSAGES.name });
+});

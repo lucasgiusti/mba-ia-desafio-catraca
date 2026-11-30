@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<h1>Eventos</h1>
+<% if (events.length === 0) { %>
+<p>Nenhum evento à venda</p>
+<% } %>
+<% for (const event of events) { %>
+<%- include('partials/_event-card', { event, available: event.available }) %>
+<% } %>
+<%- include('partials/footer') %>

@@ -41,15 +41,20 @@ export function parseCapacity(raw) {
   return n;
 }
 
+// Campo repetido no corpo (vira array no urlencoded): vale a última ocorrência.
+function field(v) {
+  return String((Array.isArray(v) ? v[v.length - 1] : v) ?? '').trim();
+}
+
 // body -> { values (texto como enviado, para re-renderizar), data (normalizado), errors }
 export function validateEvent(body, now = new Date()) {
   const b = body || {};
   const values = {
-    name: String(b.name ?? '').trim(),
-    venue: String(b.venue ?? '').trim(),
-    startsAt: String(b.startsAt ?? '').trim(),
-    capacity: String(b.capacity ?? '').trim(),
-    price: String(b.price ?? '').trim(),
+    name: field(b.name),
+    venue: field(b.venue),
+    startsAt: field(b.startsAt),
+    capacity: field(b.capacity),
+    price: field(b.price),
   };
   const errors = {};
   if (values.name.length < 1 || values.name.length > 200) errors.name = MESSAGES.name;

@@ -174,6 +174,10 @@ test('F02 preço: edição de 100,00 para 150,00 aparece na gestão', async () =
   assert.equal(res.status, 302);
   const page = await a.get(`/organizador/eventos/${id}`);
   assert.match(page.text, /R\$ 150,00/);
+  // curl -L -X POST repete o POST no destino do redirect: a gestão responde 200 sem efeito.
+  const replay = await a.post(`/organizador/eventos/${id}`);
+  assert.equal(replay.status, 200);
+  assert.match(replay.text, /R\$ 150,00/);
   assert.doesNotMatch(page.text, /R\$ 100,00/);
   const ev = await row(id);
   assert.equal(ev.price_cents, 15000);
@@ -265,4 +269,31 @@ test('F02 isolamento: participante 403 e visitante redirecionado', async () => {
   assert.equal(anon.status, 302);
   assert.equal(anon.headers.location, '/entrar');
   assert.doesNotMatch(anon.text, /Evento Secreto A|Bar do Zé/);
+});
+
+test('F02 publicar: rascunho fica fora da vitrine e publicado aparece', async () => {
+  const id = await createEvent({
+    organizerId: orgA,
+    name: 'Evento Secreto A',
+    venue: 'Bar do Zé',
+    startsAt: new Date('2027-01-16T00:00:00Z'),
+  });
+  await createEvent({ organizerId: orgA, name: 'Evento Cancelado', status: 'cancelled' });
+  const before = await agent().get('/');
+  assert.equal(before.status, 200);
+  assert.doesNotMatch(before.text, /Evento Secreto A/);
+  assert.doesNotMatch(before.text, /Evento Cancelado/);
+  assert.match(before.text, /Nenhum evento à venda/);
+
+  const a = await asA();
+  await a.post(`/organizador/eventos/${id}/publicar`);
+
+  const after = await agent().get('/');
+  assert.equal(after.status, 200);
+  assert.ok(after.text.includes(`data-event-id="${id}"`));
+  assert.match(after.text, /Evento Secreto A/);
+  assert.match(after.text, /15\/01\/2027 21:00/);
+  assert.match(after.text, /Bar do Zé/);
+  assert.match(after.text, /R\$ 100,00/);
+  assert.doesNotMatch(after.text, /Evento Cancelado/);
 });

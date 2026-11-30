@@ -59,9 +59,10 @@ organizerRouter.post('/eventos/novo', async (req, res, next) => {
   }
 });
 
-organizerRouter.get('/eventos/:id', loadOwnedEvent, (req, res) => {
-  renderManage(res, 200);
-});
+const showManage = (req, res) => renderManage(res, 200);
+organizerRouter.get('/eventos/:id', loadOwnedEvent, showManage);
+// `curl -L -X POST` reenvia o POST ao seguir o 302 do PRG: o destino também responde a POST, só exibindo a página.
+organizerRouter.post('/eventos/:id', loadOwnedEvent, showManage);
 
 organizerRouter.post('/eventos/:id/editar', loadOwnedEvent, async (req, res, next) => {
   const { values, data, errors } = validateEvent(req.body);

@@ -7,6 +7,7 @@ import { query } from './db.js';
 import { authRouter } from './auth/routes.js';
 import { loadCurrentUser, requireOrganizer, requireParticipant } from './auth/middleware.js';
 import { organizerRouter } from './events/routes.js';
+import { showcaseRouter } from './events/showcase.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -45,10 +46,8 @@ export function createApp() {
   // Rotas de organizador de F02 (lista, criação, gestão, edição e publicação); F05/F06/F07 montam aqui as suas.
   app.use('/organizador', organizerRouter);
 
-  // Ponto de montagem: vitrine e compra (F02/F04) substituem a página provisória.
-  app.get('/', (req, res) => {
-    res.render('home', { title: 'Eventos' });
-  });
+  // Vitrine (F02); F04 encaixa a compra no cartão do evento.
+  app.use(showcaseRouter);
 
   // Ponto de montagem: "Meus ingressos" real (F04) substitui a página provisória.
   app.get('/meus-ingressos', requireParticipant, (req, res) => {
