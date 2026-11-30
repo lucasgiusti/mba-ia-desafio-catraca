@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<h1>Criar conta</h1>
+<form method="post" action="/cadastro" id="form-cadastro" novalidate>
+  <p>
+    <label for="nome">Nome</label><br>
+    <input type="text" id="nome" name="nome" value="<%= values.nome || '' %>">
+<% if (errors.nome) { %>
+    <span class="error" id="erro-nome"><%= errors.nome %></span>
+<% } %>
+  </p>
+  <p>
+    <label for="email">E-mail</label><br>
+    <input type="email" id="email" name="email" value="<%= values.email || '' %>">
+<% if (errors.email) { %>
+    <span class="error" id="erro-email"><%= errors.email %></span>
+<% } %>
+  </p>
+  <p>
+    <label for="senha">Senha</label><br>
+    <input type="password" id="senha" name="senha">
+<% if (errors.senha) { %>
+    <span class="error" id="erro-senha"><%= errors.senha %></span>
+<% } %>
+  </p>
+  <button type="submit">Criar conta</button>
+</form>
+<%- include('../partials/footer') %>

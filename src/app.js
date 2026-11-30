@@ -4,6 +4,8 @@ import express from 'express';
 import cookieSession from 'cookie-session';
 import { config } from './config.js';
 import { query } from './db.js';
+import { authRouter } from './auth/routes.js';
+import { loadCurrentUser, requireOrganizer, requireParticipant } from './auth/middleware.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -22,10 +24,7 @@ export function createApp() {
       sameSite: 'lax',
     }),
   );
-  app.use((req, res, next) => {
-    res.locals.currentUser = null;
-    next();
-  });
+  app.use(loadCurrentUser);
 
   app.get('/health', async (req, res) => {
     try {
@@ -36,7 +35,26 @@ export function createApp() {
     }
   });
 
-  // Ponto de montagem: rotas de contas (cadastro, entrada, saída) e páginas protegidas.
+  app.use(authRouter);
+
+  // Ponto de montagem: API de parceiros (F03) em /api/partner.
+
+  // Área de organizador: proteção por prefixo antes de qualquer rota da área (R13).
+  app.use('/organizador', requireOrganizer);
+  // Ponto de montagem: rotas de organizador de F02/F05/F06/F07 (substituem a página provisória).
+  app.get('/organizador', (req, res) => {
+    res.render('organizer/index', { title: 'Área do organizador' });
+  });
+
+  // Ponto de montagem: vitrine e compra (F02/F04) substituem a página provisória.
+  app.get('/', (req, res) => {
+    res.render('home', { title: 'Eventos' });
+  });
+
+  // Ponto de montagem: "Meus ingressos" real (F04) substitui a página provisória.
+  app.get('/meus-ingressos', requireParticipant, (req, res) => {
+    res.render('participant/tickets', { title: 'Meus ingressos' });
+  });
 
   app.use((req, res) => {
     if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'not_found' });
