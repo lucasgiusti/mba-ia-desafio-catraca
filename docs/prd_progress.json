@@ -8,13 +8,13 @@
       "priority": 1,
       "wave": 1,
       "dependencies": [],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-30T13:11:16Z",
-      "completed_at": null
+      "report_path": "docs/F01-fundacao-e-contas/eval-report-2026-11-30T13-34-57Z.md",
+      "started_at": "2026-11-30T13:29:20Z",
+      "updated_at": "2026-11-30T13:40:00Z",
+      "completed_at": "2026-11-30T13:40:00Z"
     },
     "F02": {
       "name": "Eventos, vagas e vitrine",

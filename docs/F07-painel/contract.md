@@ -7,7 +7,7 @@
 Estas condições descrevem o ambiente em que os itens deste contrato são exercitados. Produzi-las faz parte da entrega da feature, junto com a implementação — um contrato cujos pré-requisitos ainda não estão satisfeitos não está falhando, ainda está sendo construído. Com a feature entregue, qualquer condição ausente interrompe a execução dos itens até ser restaurada.
 
 **Runtime services:**
-- o produto está no ar via `./scripts/up.sh` (serviços `app` e `db` do projeto compose `catraca`), respondendo em `http://localhost:3100` (`$WEB` = `$API`), com migrações aplicadas e seed carregada
+- o produto está no ar via `./scripts/up.sh` (serviços `app` e `db` do projeto compose `catraca`), respondendo em `http://localhost:4100` (`$WEB` = `$API`), com migrações aplicadas e seed carregada
 - o worker do gateway simulado (F03) está ativo dentro de `app`, no modo padrão (atrasos da tabela do brief, sem redução)
 - o banco aceita SQL via `docker compose exec -T db psql -U catraca -d catraca -c '...'`
 - um navegador, ou `curl` com cookie jar (sessão aberta pelo formulário de `/entrar`), está disponível para ler a página de gestão
@@ -69,7 +69,7 @@ Cada gate precisa passar para a feature ser considerada pronta.
 
 ## UI
 
-**Verification mode:** Abrir a página de gestão `http://localhost:3100/organizador/eventos/{id}` no navegador (ou por `curl` com cookie jar da sessão aberta em `/entrar`); verificar o texto visível e os elementos `data-painel` do painel.
+**Verification mode:** Abrir a página de gestão `http://localhost:4100/organizador/eventos/{id}` no navegador (ou por `curl` com cookie jar da sessão aberta em `/entrar`); verificar o texto visível e os elementos `data-painel` do painel.
 
 ### Exibir painel
 
@@ -117,7 +117,7 @@ Cada gate precisa passar para a feature ser considerada pronta.
 
 ## E2E
 
-**Verification mode:** Rodar o sistema inteiro no modo padrão; agir como organizador (página de gestão), participante (vitrine) e parceiro (`curl` com `X-Api-Key: catraca-parceiro-2026` em `http://localhost:3100/api/partner/*`); verificar o painel na página de gestão.
+**Verification mode:** Rodar o sistema inteiro no modo padrão; agir como organizador (página de gestão), participante (vitrine) e parceiro (`curl` com `X-Api-Key: catraca-parceiro-2026` em `http://localhost:4100/api/partner/*`); verificar o painel na página de gestão.
 
 ### Vagas acompanham lotação
 
@@ -144,7 +144,7 @@ Cada gate precisa passar para a feature ser considerada pronta.
 
 #### `E2E-PAINEL-RAJADA-01` — 30 compras simultâneas em lotação 5 refletem no painel
 - given: `EP-rajada` (lotação 5, R$ 10,00); `$E` = id de `EP-rajada`
-- when: `seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w "%{http_code}\n" -X POST "http://localhost:3100/api/partner/events/$E/purchases" -H "X-Api-Key: catraca-parceiro-2026" -H "Content-Type: application/json" -d '{"buyerEmail":"painel{}@example.com","cardNumber":"4000000000000001"}' | sort | uniq -c`; em seguida, como `A`, abrir a página de gestão de `EP-rajada` em até 10 s
+- when: `seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w "%{http_code}\n" -X POST "http://localhost:4100/api/partner/events/$E/purchases" -H "X-Api-Key: catraca-parceiro-2026" -H "Content-Type: application/json" -d '{"buyerEmail":"painel{}@example.com","cardNumber":"4000000000000001"}' | sort | uniq -c`; em seguida, como `A`, abrir a página de gestão de `EP-rajada` em até 10 s
 - then:
   - a saída do comando mostra exatamente `5 202` e `25 409`
   - o painel mostra Confirmados 5
