@@ -1,3 +1,23 @@
 <%- include('../partials/header') %>
 <h1>Área do organizador</h1>
+<p><a href="/organizador/eventos/novo">Novo evento</a></p>
+<% if (events.length === 0) { %>
+<p>Nenhum evento</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr><th>Nome</th><th>Data e hora</th><th>Estado</th><th></th></tr>
+  </thead>
+  <tbody>
+<% for (const event of events) { %>
+    <tr data-event-id="<%= event.id %>">
+      <td><%= event.name %></td>
+      <td><%= formatDateTime(event.startsAt) %></td>
+      <td><%= statusLabel(event.status) %></td>
+      <td><a href="/organizador/eventos/<%= event.id %>">Gerenciar</a></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% } %>
 <%- include('../partials/footer') %>

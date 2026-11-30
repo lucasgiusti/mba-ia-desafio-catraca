@@ -6,6 +6,7 @@ import { config } from './config.js';
 import { query } from './db.js';
 import { authRouter } from './auth/routes.js';
 import { loadCurrentUser, requireOrganizer, requireParticipant } from './auth/middleware.js';
+import { organizerRouter } from './events/routes.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -41,10 +42,8 @@ export function createApp() {
 
   // Área de organizador: proteção por prefixo antes de qualquer rota da área (R13).
   app.use('/organizador', requireOrganizer);
-  // Ponto de montagem: rotas de organizador de F02/F05/F06/F07 (substituem a página provisória).
-  app.get('/organizador', (req, res) => {
-    res.render('organizer/index', { title: 'Área do organizador' });
-  });
+  // Rotas de organizador de F02 (lista, criação, gestão, edição e publicação); F05/F06/F07 montam aqui as suas.
+  app.use('/organizador', organizerRouter);
 
   // Ponto de montagem: vitrine e compra (F02/F04) substituem a página provisória.
   app.get('/', (req, res) => {

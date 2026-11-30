@@ -1,0 +1,5 @@
+<%- include('../partials/header') %>
+<h1>Novo evento</h1>
+<%- include('_event-form', { action: '/organizador/eventos/novo', submitLabel: 'Criar evento', values, errors }) %>
+<p><a href="/organizador">Voltar</a></p>
+<%- include('../partials/footer') %>
