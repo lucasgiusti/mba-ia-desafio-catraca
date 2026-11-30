@@ -5,6 +5,7 @@ import * as repo from './repository.js';
 import { getSeats } from './seats.js';
 import { loadOwnedEvent, renderNotFound } from './ownership.js';
 import { validateEvent, capacityBelowOccupiedMessage } from './validation.js';
+import { attachDashboard } from '../dashboard/middleware.js';
 import { formatCents, formatDateTime, statusLabel, toDateTimeLocal, toPriceInput } from './format.js';
 
 // Irreversibilidade (R11, F05): evento cancelado não é editado nem republicado.
@@ -68,11 +69,11 @@ organizerRouter.post('/eventos/novo', async (req, res, next) => {
 });
 
 const showManage = (req, res) => renderManage(res, 200);
-organizerRouter.get('/eventos/:id', loadOwnedEvent, showManage);
+organizerRouter.get('/eventos/:id', loadOwnedEvent, attachDashboard, showManage);
 // `curl -L -X POST` reenvia o POST ao seguir o 302 do PRG: o destino também responde a POST, só exibindo a página.
-organizerRouter.post('/eventos/:id', loadOwnedEvent, showManage);
+organizerRouter.post('/eventos/:id', loadOwnedEvent, attachDashboard, showManage);
 
-organizerRouter.post('/eventos/:id/editar', loadOwnedEvent, async (req, res, next) => {
+organizerRouter.post('/eventos/:id/editar', loadOwnedEvent, attachDashboard, async (req, res, next) => {
   if (res.locals.event.status === 'cancelled') return renderCancelled(res);
   const { values, data, errors } = validateEvent(req.body);
   if (Object.keys(errors).length > 0) return renderManage(res, 422, { values, errors });
@@ -101,7 +102,7 @@ organizerRouter.post('/eventos/:id/editar', loadOwnedEvent, async (req, res, nex
   }
 });
 
-organizerRouter.post('/eventos/:id/publicar', loadOwnedEvent, async (req, res, next) => {
+organizerRouter.post('/eventos/:id/publicar', loadOwnedEvent, attachDashboard, async (req, res, next) => {
   try {
     const published = await repo.publishEvent(pool, res.locals.event.id);
     if (!published) {

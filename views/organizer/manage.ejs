@@ -22,6 +22,6 @@
 <%- include('_cancel') %>
 <% } %>
 <%- include('_checkin') %>
-<%- include('_dashboard') %>
+<% if (locals.dashboard) { %><%- include('_dashboard') %><% } %>
 <p><a href="/organizador">Voltar para a lista</a></p>
 <%- include('../partials/footer') %>
