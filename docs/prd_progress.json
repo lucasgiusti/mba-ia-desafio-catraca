@@ -38,13 +38,13 @@
       "dependencies": [
         "F02"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-30T13:11:16Z",
-      "completed_at": null
+      "report_path": "docs/F03-vendas-gateway-e-api-de-parceiros/eval-report-2026-11-30T14-04-11Z.md",
+      "started_at": "2026-11-30T13:56:37Z",
+      "updated_at": "2026-11-30T14:11:44Z",
+      "completed_at": "2026-11-30T14:11:44Z"
     },
     "F04": {
       "name": "Compra na vitrine e Meus ingressos",

@@ -3,10 +3,11 @@ import { closePool } from './db.js';
 import { migrate } from './migrate.js';
 import { seed } from './seed.js';
 import { createApp } from './app.js';
+import { startGatewayWorker } from './sales/gateway-worker.js';
 
 // Tarefas de fundo iniciadas depois do listen. Cada item é uma função que inicia a tarefa e
-// devolve uma função de parada (opcional). Vazia em F01; F03 registra o worker do gateway.
-const backgroundTasks = [];
+// devolve uma função de parada (opcional). F03 registra o worker do gateway.
+const backgroundTasks = [() => startGatewayWorker()];
 
 await migrate();
 await seed();

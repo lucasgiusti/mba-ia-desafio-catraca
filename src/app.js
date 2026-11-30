@@ -8,6 +8,7 @@ import { authRouter } from './auth/routes.js';
 import { loadCurrentUser, requireOrganizer, requireParticipant } from './auth/middleware.js';
 import { organizerRouter } from './events/routes.js';
 import { showcaseRouter } from './events/showcase.js';
+import { partnerRouter } from './partner-api/router.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -15,6 +16,10 @@ export function createApp() {
   const app = express();
   app.set('view engine', 'ejs');
   app.set('views', path.join(ROOT, 'views'));
+
+  // API de parceiros (F03): montada antes dos parsers globais para a chave (401) ser verificada
+  // antes do corpo (422); tem o próprio express.json() depois da chave.
+  app.use('/api/partner', partnerRouter);
 
   app.use(express.urlencoded({ extended: false }));
   app.use(express.json());
@@ -38,8 +43,6 @@ export function createApp() {
   });
 
   app.use(authRouter);
-
-  // Ponto de montagem: API de parceiros (F03) em /api/partner.
 
   // Área de organizador: proteção por prefixo antes de qualquer rota da área (R13).
   app.use('/organizador', requireOrganizer);
