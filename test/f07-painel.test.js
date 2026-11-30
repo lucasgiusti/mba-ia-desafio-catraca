@@ -5,7 +5,18 @@ import { pool } from '../src/db.js';
 import { seed } from '../src/seed.js';
 import { getDashboard } from '../src/dashboard/dashboard.js';
 import { formatBRL } from '../src/dashboard/format.js';
-import { setupDb, resetDb, closeDb, createEvent, createTicket, userIdByEmail } from './helpers.js';
+import { setupDb, resetDb, closeDb, agent, loginAs, createEvent, createTicket, userIdByEmail } from './helpers.js';
+
+const LABELS = ['Confirmados', 'Pendentes', 'Check-ins', 'Vagas disponíveis', 'Receita', 'Estornados'];
+const KEYS = ['confirmados', 'pendentes', 'checkins', 'vagas', 'receita', 'estornados'];
+
+async function as(email) {
+  const ag = agent();
+  await loginAs(ag, email, 'catraca123');
+  return ag;
+}
+
+const cell = (html, key) => html.match(new RegExp(`data-painel="${key}">([^<]*)<`))?.[1];
 
 let orgA;
 before(setupDb);
@@ -79,4 +90,31 @@ test('formatBRL formata centavos em reais', () => {
   assert.equal(formatBRL(35000), 'R$ 350,00');
   assert.equal(formatBRL(125000), 'R$ 1.250,00');
   assert.equal(formatBRL(100000000), 'R$ 1.000.000,00');
+});
+
+test('página de gestão exibe os 6 rótulos do painel', async () => {
+  const id = await createEvent({ organizerId: orgA, status: 'published', capacity: 5, priceCents: 2000 });
+  const res = await (await as('org.a@catraca.dev')).get(`/organizador/eventos/${id}`);
+  assert.equal(res.status, 200);
+  for (const label of LABELS) assert.match(res.text, new RegExp(`<dt>${label}</dt>`));
+  assert.deepEqual(KEYS.map((k) => cell(res.text, k)), ['0', '0', '0', '5', 'R$ 0,00', '0']);
+});
+
+test('painel continua na página de gestão re-renderizada com erro de edição', async () => {
+  const id = await createEvent({ organizerId: orgA, status: 'published', capacity: 5 });
+  await createTicket({ eventId: id, status: 'confirmed', priceCents: 10000 });
+  const res = await (await as('org.a@catraca.dev'))
+    .post(`/organizador/eventos/${id}/editar`).type('form').send({ name: '' });
+  assert.equal(res.status, 422);
+  assert.equal(cell(res.text, 'confirmados'), '1');
+  assert.equal(cell(res.text, 'receita'), 'R$ 100,00');
+});
+
+test('página de gestão de evento de outro organizador não exibe painel', async () => {
+  const id = await createEvent({ organizerId: orgA, status: 'published', capacity: 5, name: 'Painel Vazio' });
+  const res = await (await as('org.b@catraca.dev')).get(`/organizador/eventos/${id}`);
+  assert.equal(res.status, 404);
+  for (const label of LABELS) assert.ok(!res.text.includes(label), `corpo contém ${label}`);
+  assert.ok(!res.text.includes('data-painel'));
+  assert.ok(!res.text.includes('Painel Vazio'));
 });

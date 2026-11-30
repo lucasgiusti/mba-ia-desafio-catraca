@@ -1,1 +1,12 @@
-<%# Encaixe de F07 (painel): vazio em F02. %>
+<%# Painel do evento (F07, R12): ingressos da vitrine e da API somados. %>
+<section id="painel">
+  <h2>Painel</h2>
+  <dl>
+    <dt>Confirmados</dt><dd data-painel="confirmados"><%= dashboard.confirmed %></dd>
+    <dt>Pendentes</dt><dd data-painel="pendentes"><%= dashboard.pending %></dd>
+    <dt>Check-ins</dt><dd data-painel="checkins"><%= dashboard.checkins %></dd>
+    <dt>Vagas disponíveis</dt><dd data-painel="vagas"><%= dashboard.availableSeats %></dd>
+    <dt>Receita</dt><dd data-painel="receita"><%= dashboard.revenue %></dd>
+    <dt>Estornados</dt><dd data-painel="estornados"><%= dashboard.refunded %></dd>
+  </dl>
+</section>
