@@ -56,3 +56,47 @@ export async function loginAs(ag, email, senha) {
 export async function closeDb() {
   await pool.end();
 }
+
+// Cria um evento por SQL. startsAt default: 30 dias à frente. Devolve o id.
+export async function createEvent({
+  organizerId,
+  name = 'Evento Teste',
+  venue = 'Local Teste',
+  startsAt = new Date(Date.now() + 30 * 24 * 3600 * 1000),
+  capacity = 2,
+  priceCents = 10000,
+  status = 'draft',
+} = {}) {
+  const id = newId('evt_');
+  await query(
+    `INSERT INTO events (id, organizer_id, name, venue, starts_at, capacity, price_cents, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [id, organizerId, name, venue, startsAt, capacity, priceCents, status],
+  );
+  return id;
+}
+
+// Cria um ingresso por SQL direto na tabela tickets (sem passar por compra). Devolve o id.
+export async function createTicket({
+  eventId,
+  status = 'confirmed',
+  priceCents = 10000,
+  buyerEmail = 'comprador@example.com',
+  userId = null,
+  channel = 'partner',
+  checkedIn = false,
+  code = newId('').slice(0, 8).toUpperCase(),
+} = {}) {
+  const id = newId('tkt_');
+  await query(
+    `INSERT INTO tickets (id, event_id, code, status, price_cents, buyer_email, user_id, channel, checked_in)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [id, eventId, code, status, priceCents, buyerEmail, userId, channel, checkedIn],
+  );
+  return id;
+}
+
+export async function userIdByEmail(email) {
+  const { rows } = await query('SELECT id FROM users WHERE email = $1', [email]);
+  return rows[0]?.id;
+}

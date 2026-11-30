@@ -14,6 +14,7 @@ A Catraca vende ingressos para eventos pequenos. A fonte de verdade dos requisit
 | Seed | `docker compose exec -T app node src/seed.js` | Idempotente; também roda em toda subida |
 | Migrações | `docker compose exec -T app node src/migrate.js` | Idempotente; também roda em toda subida |
 | SQL | `docker compose exec -T db psql -U catraca -d catraca` | Usuário, senha e banco `catraca` |
+| Fixtures de F02 | `eval "$(./scripts/fixtures-f02.sh)"` | Com o produto no ar: cria cópias novas dos eventos do contrato de F02 e exporta `RASCUNHO`, `PUBLICADO`, `OCUPADO` |
 
 Nenhum Node é necessário na máquina para rodar o produto: tudo roda em contêiner. Nenhum arquivo `.env` é lido ou exigido.
 
@@ -30,6 +31,8 @@ Teste local lado a lado (outro worktree já usando a porta 4100): `COMPOSE_PROJE
   - `src/ids.js` — `newId(prefix)` (`usr_`, `evt_`, `tkt_` + 12 `[a-z0-9]`).
   - `src/migrate.js` + `src/migrations/NNN_*.sql` — migrações versionadas, aplicadas em ordem, cada uma em sua transação, registradas em `schema_migrations`.
   - `src/auth/` — senha (`scrypt`), contas, rotas de `/cadastro`, `/entrar`, `/sair` e middlewares `loadCurrentUser`, `requireOrganizer`, `requireParticipant`.
+  - `src/events/` (F02) — `seats.js` (`getSeats`, regra R05), `repository.js` (eventos, `listOnSaleEvents`, `findEventForUpdate`), `ownership.js` (`loadOwnedEvent`, 404 sem dados), `validation.js`, `format.js` (`R$ 1.234,56`, `dd/mm/aaaa HH:MM`), `routes.js` (área de organizador), `showcase.js` (vitrine `/`).
+  - Página de gestão `views/organizer/manage.ejs`: encaixes `_cancel.ejs` (F05), `_checkin.ejs` (F06), `_dashboard.ejs` (F07); cartão da vitrine `views/partials/_event-card.ejs` recebe `available` (F04).
   - `views/partials/header.ejs` e `footer.ejs` — layout de toda página (`<%- include('partials/header') %>`); `views/errors/403|404|500.ejs`.
   - `test/helpers.js` — `setupDb`, `resetDb`, `createUser`, `agent`, `loginAs`, `closeDb`; um arquivo `test/f0N-*.test.js` por feature, dados de teste por SQL, sem dependência de ordem entre arquivos.
 - SQL escrito à mão (sem ORM). Nunca edite uma migração já commitada: crie a próxima. Dono de cada migração: `001_users.sql` (F01), `002_events_tickets.sql` (F02), `003_gateway.sql` (F03).

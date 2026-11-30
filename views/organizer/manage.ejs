@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<h1><%= event.name %></h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<dl>
+  <dt>Nome</dt><dd><%= event.name %></dd>
+  <dt>Data e hora</dt><dd><%= formatDateTime(event.startsAt) %></dd>
+  <dt>Local</dt><dd><%= event.venue %></dd>
+  <dt>Lotação</dt><dd><%= event.capacity %></dd>
+  <dt>Preço</dt><dd><%= formatCents(event.priceCents) %></dd>
+  <dt>Estado</dt><dd class="event-status"><%= statusLabel(event.status) %></dd>
+</dl>
+<% if (event.status === 'draft') { %>
+<form method="post" action="/organizador/eventos/<%= event.id %>/publicar">
+  <button type="submit">Publicar</button>
+</form>
+<% } %>
+<h2>Editar evento</h2>
+<%- include('_event-form', { action: '/organizador/eventos/' + event.id + '/editar', submitLabel: 'Salvar alterações', values, errors }) %>
+<%- include('_cancel') %>
+<%- include('_checkin') %>
+<%- include('_dashboard') %>
+<p><a href="/organizador">Voltar para a lista</a></p>
+<%- include('../partials/footer') %>
