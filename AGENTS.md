@@ -8,7 +8,7 @@ A Catraca vende ingressos para eventos pequenos. A fonte de verdade dos requisit
 
 | Ação | Comando | Observação |
 |---|---|---|
-| Subir | `./scripts/up.sh` | Constrói a imagem, sobe `db` + `app` (projeto compose `catraca`), aplica migrações e seed e espera ficar saudável. Produto em `http://localhost:3100` |
+| Subir | `./scripts/up.sh` | Constrói a imagem, sobe `db` + `app` (projeto compose `catraca`), aplica migrações e seed e espera ficar saudável. Produto em `http://localhost:4100` |
 | Derrubar | `./scripts/down.sh` | Encerra tudo que a subida iniciou (contêineres e rede); mantém o volume do banco |
 | Gates | `./scripts/gates.sh` | `node --check` em todo `.js` + suíte `node --test` contra Postgres efêmero no projeto compose isolado `catraca-gates`; sempre derruba o projeto de gates ao final |
 | Seed | `docker compose exec -T app node src/seed.js` | Idempotente; também roda em toda subida |
@@ -17,7 +17,7 @@ A Catraca vende ingressos para eventos pequenos. A fonte de verdade dos requisit
 
 Nenhum Node é necessário na máquina para rodar o produto: tudo roda em contêiner. Nenhum arquivo `.env` é lido ou exigido.
 
-Teste local lado a lado (outro worktree já usando a porta 3100): `COMPOSE_PROJECT_NAME=catraca-<feature> APP_PORT=<porta> ./scripts/up.sh` e o mesmo prefixo no `./scripts/down.sh`. O padrão do produto não muda.
+Teste local lado a lado (outro worktree já usando a porta 4100): `COMPOSE_PROJECT_NAME=catraca-<feature> APP_PORT=<porta> ./scripts/up.sh` e o mesmo prefixo no `./scripts/down.sh`. O padrão do produto não muda.
 
 ## Stack e convenções do esqueleto
 

@@ -52,7 +52,7 @@ Componentes afetados (todos novos):
 
 ```mermaid
 graph TD
-    U[Navegador ou curl] -->|"http://localhost:3100"| APP["app (container Node 22)"]
+    U[Navegador ou curl] -->|"http://localhost:4100"| APP["app (container Node 22)"]
     subgraph compose["projeto compose catraca"]
         APP --> SRV["src/server.js"]
         SRV -->|1. migra| MIG["src/migrate.js + src/migrations/*.sql"]
@@ -81,7 +81,7 @@ graph TD
 | Hash de senha | `node:crypto` `scrypt` (salt aleatório de 16 bytes, chave de 64 bytes), formato `scrypt$<salt hex>$<hash hex>`, comparação com `timingSafeEqual` | bcrypt/argon2 (dependência nativa) | Sem dependência extra; parâmetros padrão do Node |
 | Runner de migrações | `src/migrate.js` próprio: lê `src/migrations/NNN_*.sql` em ordem lexicográfica, registra em `schema_migrations(version)`, cada arquivo em sua transação; aplica só os ausentes | node-pg-migrate/knex | Sem rollback (não necessário no MVP); idempotente |
 | Ordem de inicialização | `server.js`: migra → seed → `listen` → inicia tarefas de fundo registradas (lista vazia em F01; F03 registra o worker do gateway) | Contêiner separado de migração | Um processo só; `--wait` só retorna após o healthcheck, que depende do `listen` |
-| Healthcheck | `GET /health` executa `SELECT 1` e responde `200 {"status":"ok"}`; compose usa `wget -qO- http://localhost:3100/health` | Só `pg_isready` | Saudável = migrado, semeado e escutando |
+| Healthcheck | `GET /health` executa `SELECT 1` e responde `200 {"status":"ok"}`; compose usa `wget -qO- http://localhost:4100/health` | Só `pg_isready` | Saudável = migrado, semeado e escutando |
 | Encerramento | `init: true` no serviço `app` e handler de `SIGTERM` que fecha o servidor HTTP e o pool | Deixar o Docker matar após 10 s | `down` rápido e limpo |
 | Testes | `node:test` + `supertest` sobre `createApp()` com banco real; `node --test --test-concurrency=1 --test-reporter=tap` | Arquivos de teste em paralelo | Arquivos compartilham um banco e resetam tabelas; serial evita interferência. Reporter TAP fixa a linha `# tests N` na saída |
 | Isolamento dos gates | `compose.test.yaml` com `name: catraca-gates`, Postgres com dados em `tmpfs`, sem portas publicadas, serviço `tests` | Rodar testes contra o banco do produto | Não toca no produto em execução; sempre `down -v` ao final |
@@ -104,7 +104,7 @@ Decisões não fixadas pelo PRD nem pelo esqueleto, tomadas pelo mais simples:
 8. **Usuário logado em `/entrar` ou `/cadastro`:** o formulário é exibido normalmente (sem redirecionamento).
 9. **Seed executável isoladamente:** `node src/seed.js` (também `npm run seed`) roda a seed e termina com código 0; dentro do produto: `docker compose exec -T app node src/seed.js`.
 10. **Credenciais do banco:** usuário, senha e banco `catraca` (necessário para `docker compose exec -T db psql -U catraca -d catraca`).
-11. **Defaults das variáveis** no compose: `SESSION_SECRET=catraca-dev-secret`, `PARTNER_API_KEY=catraca-parceiro-2026`, `GATEWAY_DELAY_SCALE=1`, `PORT=3100`, `DATABASE_URL=postgres://catraca:catraca@db:5432/catraca`. Nenhum `.env` é lido ou exigido.
+11. **Defaults das variáveis** no compose: `SESSION_SECRET=catraca-dev-secret`, `PARTNER_API_KEY=catraca-parceiro-2026`, `GATEWAY_DELAY_SCALE=1`, `PORT=4100`, `DATABASE_URL=postgres://catraca:catraca@db:5432/catraca`. Nenhum `.env` é lido ou exigido.
 12. **Arquivo de estado do projeto:** `docs/prd_progress.json` (já existente, mantido pelo fluxo de agentes, não pelo produto); o mapa do `AGENTS.md` aponta para ele.
 13. **Convenções de teste e de contrato (greenfield):** dados de teste criados por SQL em `test/helpers.js` (sem pasta de fixtures; nenhuma feature precisa de arquivo estático); configuração de teste só por variáveis de ambiente em `compose.test.yaml` (sem `.env.test`); sem mocks de serviços externos (o gateway é simulado dentro do produto). Contas pré-existentes vêm da seed.
 14. **Superfícies do contrato:** CLI (scripts e SQL), HTTP API (rotas de página exercitadas por curl com cookie jar), UI (navegador), Repository (conteúdo versionado: AGENTS.md, CLAUDE.md, README, ausência de chaves) e E2E (clone limpo e ciclo derrubar/subir). Sem `## Service`: os middlewares e helpers são consumidos por F02–F07 em código, mas o comportamento deles é observável pelas rotas HTTP.
@@ -120,7 +120,7 @@ Decisões não fixadas pelo PRD nem pelo esqueleto, tomadas pelo mais simples:
 | `package-lock.json` | Novo | Lock | Versionado; `npm ci` no build |
 | `Dockerfile` | Novo | Imagem única | `node:22-alpine`, `WORKDIR /app`, `npm ci` (inclui devDeps, usadas pelos gates), copia o código, `CMD ["node","src/server.js"]` |
 | `.dockerignore` | Novo | Contexto de build | Exclui `node_modules`, `.git`, `docs` |
-| `compose.yaml` | Novo | Produto | `name: catraca`; `db` (`postgres:16-alpine`, `POSTGRES_USER/PASSWORD/DB=catraca`, volume nomeado `catraca-db`, sem `ports`, healthcheck `pg_isready -U catraca -d catraca`); `app` (build `.`, `ports: ["3100:3100"]`, `init: true`, env com defaults, `TZ=America/Sao_Paulo`, healthcheck `wget` em `/health`, `depends_on: db: condition: service_healthy`) |
+| `compose.yaml` | Novo | Produto | `name: catraca`; `db` (`postgres:16-alpine`, `POSTGRES_USER/PASSWORD/DB=catraca`, volume nomeado `catraca-db`, sem `ports`, healthcheck `pg_isready -U catraca -d catraca`); `app` (build `.`, `ports: ["4100:4100"]`, `init: true`, env com defaults, `TZ=America/Sao_Paulo`, healthcheck `wget` em `/health`, `depends_on: db: condition: service_healthy`) |
 | `compose.test.yaml` | Novo | Gates | `name: catraca-gates`; `db` com `tmpfs: /var/lib/postgresql/data`, sem portas, healthcheck; `tests` (build `.`, `GATEWAY_DELAY_SCALE=0.01`, `DATABASE_URL` para o `db` de teste, `command: sh -c "npm run check && npm test"`, `depends_on` saudável) |
 | `scripts/up.sh` | Novo | Subir | `cd` para a raiz do repo; `docker compose up -d --build --wait`; sai com o código do compose |
 | `scripts/down.sh` | Novo | Derrubar | `docker compose down --remove-orphans` (mantém o volume) |
@@ -162,7 +162,7 @@ Decisões não fixadas pelo PRD nem pelo esqueleto, tomadas pelo mais simples:
 |---|---|---|---|
 | `AGENTS.md` | Novo | Porta de entrada dos agentes | Comandos (subir, derrubar, gates, seed), stack e convenções do esqueleto (layout de pastas, `config.js` como única leitura de env, SQL à mão, dono de cada migração, regra de transação com `FOR UPDATE`, textos de interface literais do PRD, gateway simulado sem chave), regras R01–R13 (texto do brief), mapa dos artefatos (`docs/brief.md`, `docs/PRD.md`, `docs/prd_progress.json`, as sete pastas `docs/F0N-*/` com `spec.md`, `plan.md`, `contract.md` e relatórios `eval-report-*.md`, `README.md`) |
 | `CLAUDE.md` | Novo | Ponte | Uma linha: `Leia e siga o AGENTS.md (porta de entrada deste repositório).` |
-| `README.md` | Novo | README mínimo | "Como rodar" (pré-requisitos: Docker com Compose v2, Git; comandos `./scripts/up.sh`, `./scripts/down.sh`, `./scripts/gates.sh`), "Endereços" (`$WEB` = `$API` = `http://localhost:3100`), "Credenciais" (A, B, participante da seed com senha `catraca123`; chave de parceiro `catraca-parceiro-2026`, cabeçalho `X-Api-Key`). Demais seções ficam para o fim do projeto |
+| `README.md` | Novo | README mínimo | "Como rodar" (pré-requisitos: Docker com Compose v2, Git; comandos `./scripts/up.sh`, `./scripts/down.sh`, `./scripts/gates.sh`), "Endereços" (`$WEB` = `$API` = `http://localhost:4100`), "Credenciais" (A, B, participante da seed com senha `catraca123`; chave de parceiro `catraca-parceiro-2026`, cabeçalho `X-Api-Key`). Demais seções ficam para o fim do projeto |
 
 **Banco:**
 

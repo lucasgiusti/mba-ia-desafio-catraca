@@ -14,8 +14,8 @@ Pré-requisitos: Docker com Compose v2 e Git. Nenhum outro runtime, nenhuma chav
 
 ## Endereços
 
-- `$WEB` (produto): `http://localhost:3100`
-- `$API` (API de parceiros): `http://localhost:3100`
+- `$WEB` (produto): `http://localhost:4100`
+- `$API` (API de parceiros): `http://localhost:4100`
 
 ## Credenciais
 

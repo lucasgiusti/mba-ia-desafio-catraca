@@ -7,7 +7,7 @@
 Estas condições descrevem o ambiente em que os itens deste contrato são exercitados. Produzi-las faz parte da entrega da feature, junto com a implementação. Um contrato cujos pré-requisitos ainda não estão satisfeitos não está falhando: ainda está em construção. Depois da entrega, qualquer condição ausente interrompe a execução dos itens até ser restaurada.
 
 **Runtime services:**
-- O produto está no ar via `./scripts/up.sh` (compose `name: catraca`), respondendo em `http://localhost:3100` (`$WEB` = `$API`), com migrações aplicadas e seed carregada.
+- O produto está no ar via `./scripts/up.sh` (compose `name: catraca`), respondendo em `http://localhost:4100` (`$WEB` = `$API`), com migrações aplicadas e seed carregada.
 - O worker do gateway (F03) roda dentro do serviço `app`, no modo padrão: os atrasos do gateway seguem a tabela do brief.
 - O banco responde a SQL a partir da raiz do repositório por `docker compose exec -T db psql -U catraca -d catraca -tAc '<sql>'`.
 - `curl` disponível (com cookie jar: `-c`/`-b`) e um navegador para os itens de UI.
@@ -25,7 +25,7 @@ Estas condições descrevem o ambiente em que os itens deste contrato são exerc
 - `E3`: evento novo de `org-a`, publicado, lotação 5, preço R$ 50,00, início no mês seguinte. Recebe pela API de parceiros `T5` (`4000000000000003`) e, logo depois, `T6` (`4000000000000001`), com `ticketId` e instante de cada compra guardados. Used by: E2E-CANCEL-01, E2E-CANCEL-02.
 
 **Configuration:**
-- `$WEB` = `$API` = `http://localhost:3100`. `$KEY` = `catraca-parceiro-2026` (default de `PARTNER_API_KEY`).
+- `$WEB` = `$API` = `http://localhost:4100`. `$KEY` = `catraca-parceiro-2026` (default de `PARTNER_API_KEY`).
 - `GATEWAY_DELAY_SCALE=1` (modo padrão, sem reduzir atraso).
 - Sessões: login pelo formulário de `/entrar` (navegador, ou `curl -c <jar>` com os campos do formulário de F01). Os itens HTTP reaproveitam o cookie jar do ator.
 - Rotas: página de gestão `/organizador/eventos/{id}`, cancelamento `POST /organizador/eventos/{id}/cancelar` (corpo vazio), edição `POST /organizador/eventos/{id}/editar` (campos do formulário de edição de F02), publicação `POST /organizador/eventos/{id}/publicar`.
@@ -52,7 +52,7 @@ Cada gate precisa passar para a feature ser considerada pronta.
 
 ## HTTP API
 
-**Verification mode:** enviar a requisição HTTP com `curl` para `http://localhost:3100` (rotas de formulário da área de organizador com o cookie jar do ator, API de parceiros com `X-Api-Key: $KEY`); verificar status, cabeçalhos e corpo, e o efeito persistido direto por SQL via `docker compose exec -T db psql -U catraca -d catraca -tAc`.
+**Verification mode:** enviar a requisição HTTP com `curl` para `http://localhost:4100` (rotas de formulário da área de organizador com o cookie jar do ator, API de parceiros com `X-Api-Key: $KEY`); verificar status, cabeçalhos e corpo, e o efeito persistido direto por SQL via `docker compose exec -T db psql -U catraca -d catraca -tAc`.
 
 ### Cancelar evento
 
@@ -164,7 +164,7 @@ Cada gate precisa passar para a feature ser considerada pronta.
 
 ## UI
 
-**Verification mode:** abrir as páginas no navegador em `http://localhost:3100`, autenticado pelo formulário de `/entrar` quando indicado; interagir com cliques e verificar o texto visível, os formulários e botões presentes e a navegação.
+**Verification mode:** abrir as páginas no navegador em `http://localhost:4100`, autenticado pelo formulário de `/entrar` quando indicado; interagir com cliques e verificar o texto visível, os formulários e botões presentes e a navegação.
 
 ### Cancelar evento
 
