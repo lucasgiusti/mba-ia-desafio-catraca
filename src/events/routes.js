@@ -7,6 +7,14 @@ import { loadOwnedEvent, renderNotFound } from './ownership.js';
 import { validateEvent, capacityBelowOccupiedMessage } from './validation.js';
 import { formatCents, formatDateTime, statusLabel, toDateTimeLocal, toPriceInput } from './format.js';
 
+// Irreversibilidade (R11, F05): evento cancelado não é editado nem republicado.
+const CANCELLED_MESSAGE = 'Evento cancelado não pode ser alterado';
+
+function renderCancelled(res) {
+  res.locals.event.status = 'cancelled';
+  return renderManage(res, 409, { error: CANCELLED_MESSAGE });
+}
+
 export const organizerRouter = Router();
 
 const helpers = { formatCents, formatDateTime, statusLabel };
@@ -65,6 +73,7 @@ organizerRouter.get('/eventos/:id', loadOwnedEvent, showManage);
 organizerRouter.post('/eventos/:id', loadOwnedEvent, showManage);
 
 organizerRouter.post('/eventos/:id/editar', loadOwnedEvent, async (req, res, next) => {
+  if (res.locals.event.status === 'cancelled') return renderCancelled(res);
   const { values, data, errors } = validateEvent(req.body);
   if (Object.keys(errors).length > 0) return renderManage(res, 422, { values, errors });
   try {
@@ -72,12 +81,14 @@ organizerRouter.post('/eventos/:id/editar', loadOwnedEvent, async (req, res, nex
     const outcome = await withTransaction(async (client) => {
       const locked = await repo.findOwnedForUpdate(client, req.params.id, res.locals.currentUser.id);
       if (!locked) return { notFound: true };
+      if (locked.status === 'cancelled') return { cancelled: true };
       const { occupied } = await getSeats(client, locked.id);
       if (data.capacity < occupied) return { occupied };
       await repo.updateEvent(client, locked.id, data);
       return { ok: true };
     });
     if (outcome.notFound) return renderNotFound(res);
+    if (outcome.cancelled) return renderCancelled(res);
     if (!outcome.ok) {
       return renderManage(res, 422, {
         values,
@@ -92,7 +103,11 @@ organizerRouter.post('/eventos/:id/editar', loadOwnedEvent, async (req, res, nex
 
 organizerRouter.post('/eventos/:id/publicar', loadOwnedEvent, async (req, res, next) => {
   try {
-    await repo.publishEvent(pool, res.locals.event.id);
+    const published = await repo.publishEvent(pool, res.locals.event.id);
+    if (!published) {
+      const current = await repo.findOwned(pool, res.locals.event.id, res.locals.currentUser.id);
+      if (current?.status === 'cancelled') return renderCancelled(res);
+    }
     res.redirect(302, `/organizador/eventos/${res.locals.event.id}`);
   } catch (err) {
     next(err);

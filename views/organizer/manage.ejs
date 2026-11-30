@@ -14,9 +14,13 @@
   <button type="submit">Publicar</button>
 </form>
 <% } %>
+<% if (event.status !== 'cancelled') { %>
 <h2>Editar evento</h2>
 <%- include('_event-form', { action: '/organizador/eventos/' + event.id + '/editar', submitLabel: 'Salvar alterações', values, errors }) %>
+<% } %>
+<% if (event.status === 'published') { %>
 <%- include('_cancel') %>
+<% } %>
 <%- include('_checkin') %>
 <%- include('_dashboard') %>
 <p><a href="/organizador">Voltar para a lista</a></p>

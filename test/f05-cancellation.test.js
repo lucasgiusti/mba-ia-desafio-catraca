@@ -141,3 +141,56 @@ test('cancelamento concorrente com compras não deixa ingresso pending', async (
     .send({ buyerEmail: 'depois@example.com', cardNumber: '4000000000000001' });
   assert.deepEqual(after.body, { error: 'event_not_available' });
 });
+
+test('página de gestão de publicado mostra Cancelar evento; rascunho não', async () => {
+  const pub = await createEvent({ organizerId: orgA, status: 'published' });
+  const draft = await createEvent({ organizerId: orgA, status: 'draft' });
+  const ag = await as('org.a@catraca.dev');
+  const pubPage = await ag.get(`/organizador/eventos/${pub}`);
+  assert.match(pubPage.text, /Cancelar evento/);
+  assert.match(pubPage.text, new RegExp(`action="/organizador/eventos/${pub}/cancelar"`));
+  const draftPage = await ag.get(`/organizador/eventos/${draft}`);
+  assert.match(draftPage.text, /Publicar/);
+  assert.doesNotMatch(draftPage.text, /Cancelar evento/);
+});
+
+test('página de evento cancelado não tem edição, Publicar nem Cancelar evento', async () => {
+  const id = await createEvent({ organizerId: orgA, status: 'published', name: 'Show Cancelado X' });
+  const ag = await as('org.a@catraca.dev');
+  await cancel(ag, id);
+  const page = await ag.get(`/organizador/eventos/${id}`);
+  assert.equal(page.status, 200);
+  assert.match(page.text, /Cancelado/);
+  assert.doesNotMatch(page.text, /\/editar"/);
+  assert.doesNotMatch(page.text, /Publicar/);
+  assert.doesNotMatch(page.text, /Cancelar evento/);
+  const list = await ag.get('/organizador');
+  assert.match(list.text, new RegExp(`data-event-id="${id}">\\s*<td>Show Cancelado X</td>[\\s\\S]*?<td>Cancelado</td>`));
+});
+
+test('edição de evento cancelado é rejeitada', async () => {
+  const id = await createEvent({ organizerId: orgA, status: 'published', name: 'Original' });
+  const ag = await as('org.a@catraca.dev');
+  await cancel(ag, id);
+  const cols = 'SELECT name, venue, starts_at, capacity, price_cents, status FROM events WHERE id = $1';
+  const before = (await query(cols, [id])).rows[0];
+  const future = new Date(Date.now() + 40 * 24 * 3600 * 1000);
+  const startsAt = new Date(future.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 16);
+  const res = await ag
+    .post(`/organizador/eventos/${id}/editar`)
+    .type('form')
+    .send({ name: 'Nome Novo', venue: 'Outro Lugar', startsAt, capacity: '10', price: '80,00' });
+  assert.equal(res.status, 409);
+  assert.match(res.text, /Evento cancelado não pode ser alterado/);
+  assert.deepEqual((await query(cols, [id])).rows[0], before);
+});
+
+test('publicação de evento cancelado é rejeitada', async () => {
+  const id = await createEvent({ organizerId: orgA, status: 'published' });
+  const ag = await as('org.a@catraca.dev');
+  await cancel(ag, id);
+  const res = await ag.post(`/organizador/eventos/${id}/publicar`).type('form').send({});
+  assert.equal(res.status, 409);
+  assert.match(res.text, /Evento cancelado não pode ser alterado/);
+  assert.equal(await eventStatus(id), 'cancelled');
+});

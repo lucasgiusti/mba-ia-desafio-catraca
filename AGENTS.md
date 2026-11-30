@@ -15,6 +15,7 @@ A Catraca vende ingressos para eventos pequenos. A fonte de verdade dos requisit
 | Migrações | `docker compose exec -T app node src/migrate.js` | Idempotente; também roda em toda subida |
 | SQL | `docker compose exec -T db psql -U catraca -d catraca` | Usuário, senha e banco `catraca` |
 | Fixtures de F02 | `eval "$(./scripts/fixtures-f02.sh)"` | Com o produto no ar: cria cópias novas dos eventos do contrato de F02 e exporta `RASCUNHO`, `PUBLICADO`, `OCUPADO` |
+| Fixtures de F05 | `eval "$(./scripts/fixtures-f05.sh)"` | Com o produto no ar: cria cópias novas dos eventos do contrato de F05 e exporta `EV_PUBLICADO`, `EV_RASCUNHO`, `EV_CANCELADO` (+ `EV_CANCELADO_NOME`), `EV_INGRESSOS`, `EV_TARDIO`, `E3` |
 
 Nenhum Node é necessário na máquina para rodar o produto: tudo roda em contêiner. Nenhum arquivo `.env` é lido ou exigido.
 
@@ -33,6 +34,7 @@ Teste local lado a lado (outro worktree já usando a porta 4100): `COMPOSE_PROJE
   - `src/auth/` — senha (`scrypt`), contas, rotas de `/cadastro`, `/entrar`, `/sair` e middlewares `loadCurrentUser`, `requireOrganizer`, `requireParticipant`.
   - `src/events/` (F02) — `seats.js` (`getSeats`, regra R05), `repository.js` (eventos, `listOnSaleEvents`, `findEventForUpdate`), `ownership.js` (`loadOwnedEvent`, 404 sem dados), `validation.js`, `format.js` (`R$ 1.234,56`, `dd/mm/aaaa HH:MM`), `routes.js` (área de organizador), `showcase.js` (vitrine `/`).
   - `src/sales/` (F03) — `purchase.js` (`purchaseTicket`, único caminho de compra, usado pela API e pela vitrine), `errors.js` (`PurchaseError`: `invalid_card`, `event_not_available`, `sold_out`), `gateway.js` (gateway simulado, decisão na compra), `gateway-worker.js` (aplica a resposta a cada 500 ms, só em ingresso `pending`), `tickets.js` (`findTicketById`).
+  - `src/cancellation/` (F05) — `cancel-event.js` (`cancelEvent`: lock do evento, `published → cancelled`, `confirmed → refunded`, `pending → cancelled` na mesma transação; erros `EVENT_CANCELLED`/`EVENT_NOT_PUBLISHED`), `routes.js` (`POST /organizador/eventos/:id/cancelar`: 303 → gestão, 409 com a mensagem). Edição e publicação de evento cancelado → 409 `Evento cancelado não pode ser alterado`.
   - `src/partner-api/` (F03) — `/api/partner/*`: chave `X-Api-Key` antes do corpo; ordem de erros 401 → 422 → 404 → 409.
   - Página de gestão `views/organizer/manage.ejs`: encaixes `_cancel.ejs` (F05), `_checkin.ejs` (F06), `_dashboard.ejs` (F07); cartão da vitrine `views/partials/_event-card.ejs` recebe `available` (F04).
   - `views/partials/header.ejs` e `footer.ejs` — layout de toda página (`<%- include('partials/header') %>`); `views/errors/403|404|500.ejs`.

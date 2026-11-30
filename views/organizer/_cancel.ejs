@@ -1,1 +1,4 @@
-<%# Encaixe de F05 (cancelamento): vazio em F02. %>
+<%# Cancelamento (F05): incluído na página de gestão só para evento publicado. %>
+<form method="post" action="/organizador/eventos/<%= event.id %>/cancelar">
+  <button type="submit">Cancelar evento</button>
+</form>
