@@ -16,6 +16,7 @@ A Catraca vende ingressos para eventos pequenos. A fonte de verdade dos requisit
 | SQL | `docker compose exec -T db psql -U catraca -d catraca` | Usuário, senha e banco `catraca` |
 | Fixtures de F02 | `eval "$(./scripts/fixtures-f02.sh)"` | Com o produto no ar: cria cópias novas dos eventos do contrato de F02 e exporta `RASCUNHO`, `PUBLICADO`, `OCUPADO` |
 | Fixtures de F05 | `eval "$(./scripts/fixtures-f05.sh)"` | Com o produto no ar: cria cópias novas dos eventos do contrato de F05 e exporta `EV_PUBLICADO`, `EV_RASCUNHO`, `EV_CANCELADO` (+ `EV_CANCELADO_NOME`), `EV_INGRESSOS`, `EV_TARDIO`, `E3` |
+| Fixtures de F06 | `eval "$(./scripts/fixtures-f06.sh)"` | Com o produto no ar (~5 s): cria `EV_CHK`, `EV_B`, `EV_CANC` (cancelado pelo botão depois de receber `T_REF` e `T_CANC`), o ingresso da vitrine `T_VIT` (código `VITRINE1`) e compra pela API `T_OK`, `T_ESP`, `T_ISO`, `T_UI`, `T_B`, `T_DEC`; exporta cada id e `<NOME>_CODE` |
 
 Nenhum Node é necessário na máquina para rodar o produto: tudo roda em contêiner. Nenhum arquivo `.env` é lido ou exigido.
 

@@ -11,6 +11,7 @@ import { showcaseRouter } from './events/showcase.js';
 import { partnerRouter } from './partner-api/router.js';
 import { cancellationRouter } from './cancellation/routes.js';
 import { storefrontRouter } from './storefront/routes.js';
+import { checkinRouter } from './checkin/routes.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,6 +49,8 @@ export function createApp() {
 
   // Área de organizador: proteção por prefixo antes de qualquer rota da área (R13).
   app.use('/organizador', requireOrganizer);
+  // Check-in (F06): antes de F02, para entregar à página de gestão o resultado do último check-in.
+  app.use('/organizador', checkinRouter);
   // Rotas de organizador de F02 (lista, criação, gestão, edição e publicação); F05/F06/F07 montam aqui as suas.
   app.use('/organizador', organizerRouter);
   // Cancelamento (F05).
