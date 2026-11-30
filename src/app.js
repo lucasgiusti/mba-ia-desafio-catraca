@@ -9,6 +9,7 @@ import { loadCurrentUser, requireOrganizer } from './auth/middleware.js';
 import { organizerRouter } from './events/routes.js';
 import { showcaseRouter } from './events/showcase.js';
 import { partnerRouter } from './partner-api/router.js';
+import { cancellationRouter } from './cancellation/routes.js';
 import { storefrontRouter } from './storefront/routes.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,6 +50,8 @@ export function createApp() {
   app.use('/organizador', requireOrganizer);
   // Rotas de organizador de F02 (lista, criação, gestão, edição e publicação); F05/F06/F07 montam aqui as suas.
   app.use('/organizador', organizerRouter);
+  // Cancelamento (F05).
+  app.use('/organizador', cancellationRouter);
 
   // Vitrine (F02); F04 encaixa a compra no cartão do evento.
   app.use(showcaseRouter);
