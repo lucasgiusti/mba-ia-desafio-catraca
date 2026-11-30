@@ -14,8 +14,8 @@ execution until it is restored.
 **Runtime services:**
 - Docker com Compose v2, Git, curl e um navegador disponíveis na máquina; nenhum outro runtime é necessário.
 - Comandos executados na raiz de um checkout do repositório, com todo o conteúdo versionado (o que não está commitado não existe num clone limpo).
-- Salvo quando o item diz o contrário, o produto está no ar via `./scripts/up.sh` no modo padrão, respondendo em `http://localhost:3000` (projeto compose `catraca`, serviços `db` e `app`).
-- A porta 3000 do host está livre antes da primeira subida.
+- Salvo quando o item diz o contrário, o produto está no ar via `./scripts/up.sh` no modo padrão, respondendo em `http://localhost:3100` (projeto compose `catraca`, serviços `db` e `app`).
+- A porta 3100 do host está livre antes da primeira subida.
 - SQL é executado com `docker compose exec -T db psql -U catraca -d catraca -tAc '<consulta>'`.
 
 **Persistent state:**
@@ -25,7 +25,7 @@ execution until it is restored.
 - `RUN` — sufixo único desta execução (ex.: `RUN=$(date +%s)`); nenhuma conta existe com e-mail contendo `RUN` antes dos itens. Endereços derivados: `novo-RUN@example.com`, `vazio-RUN@example.com`, `semsenha-RUN@example.com`, `papel-RUN@example.com`, `ui-RUN@example.com`, `restart-RUN@example.com`, `ninguem-RUN@example.com`. Used by: API-LOGIN-05, API-REGISTER-01, API-REGISTER-03, API-REGISTER-04, API-REGISTER-05, API-REGISTER-06, API-REGISTER-07, CLI-ACCOUNTS-01, UI-REGISTER-01, UI-REGISTER-02, E2E-RESTART-01.
 
 **Configuration:**
-- Nenhum arquivo `.env` (ou equivalente) existe nem é exigido; todas as variáveis têm default no `compose.yaml`: `DATABASE_URL`, `SESSION_SECRET`, `PARTNER_API_KEY=catraca-parceiro-2026`, `GATEWAY_DELAY_SCALE=1`, `PORT=3000`, `TZ=America/Sao_Paulo`.
+- Nenhum arquivo `.env` (ou equivalente) existe nem é exigido; todas as variáveis têm default no `compose.yaml`: `DATABASE_URL`, `SESSION_SECRET`, `PARTNER_API_KEY=catraca-parceiro-2026`, `GATEWAY_DELAY_SCALE=1`, `PORT=3100`, `TZ=America/Sao_Paulo`.
 - Formulários usam `application/x-www-form-urlencoded` com os campos `nome`, `email`, `senha` (`/cadastro`) e `email`, `senha` (`/entrar`).
 - A sessão vive no cookie `session` (assinado por `session.sig`); itens HTTP mantêm a sessão num cookie jar do curl (`-c`/`-b`).
 - `<repo>` é a URL (ou caminho local) do repositório Git usado no clone limpo.
@@ -55,7 +55,7 @@ Each gate must pass for the feature to be considered ready.
 
 ## HTTP API
 
-**Verification mode:** Send an HTTP request with curl to the running product at `http://localhost:3000` (form-urlencoded bodies, session kept in a curl cookie jar); assert response status, headers (`Location`, `Set-Cookie`), and body text of the returned page.
+**Verification mode:** Send an HTTP request with curl to the running product at `http://localhost:3100` (form-urlencoded bodies, session kept in a curl cookie jar); assert response status, headers (`Location`, `Set-Cookie`), and body text of the returned page.
 
 ### Cadastro
 
@@ -203,18 +203,18 @@ Each gate must pass for the feature to be considered ready.
 ### Subir
 
 #### `CLI-UP-01` — subir com um único comando
-- given: nenhum contêiner do projeto compose `catraca` em execução; nenhum arquivo `.env` no checkout; porta 3000 livre
+- given: nenhum contêiner do projeto compose `catraca` em execução; nenhum arquivo `.env` no checkout; porta 3100 livre
 - when: `./scripts/up.sh`
 - then:
   - código de saída 0
   - `docker compose ps --format '{{.Service}} {{.Health}}'` lista `app healthy` e `db healthy`
-  - `curl -s http://localhost:3000/health` responde `{"status":"ok"}`
+  - `curl -s http://localhost:3100/health` responde `{"status":"ok"}`
 
-#### `CLI-UP-02` — só a porta 3000 é publicada
+#### `CLI-UP-02` — só a porta 3100 é publicada
 - given: produto no ar via `./scripts/up.sh`
 - when: `docker ps --filter label=com.docker.compose.project=catraca --format '{{.Names}} {{.Ports}}'`
 - then:
-  - a linha do contêiner `app` mostra `0.0.0.0:3000->3000/tcp`
+  - a linha do contêiner `app` mostra `0.0.0.0:3100->3100/tcp`
   - a linha do contêiner `db` mostra `5432/tcp` sem mapeamento para o host
   - não há outra porta publicada no host
 
@@ -225,7 +225,7 @@ Each gate must pass for the feature to be considered ready.
 - when: `./scripts/down.sh`
 - then:
   - código de saída 0
-  - `curl -s http://localhost:3000/` termina com código 7 (conexão recusada)
+  - `curl -s http://localhost:3100/` termina com código 7 (conexão recusada)
   - `docker ps --filter label=com.docker.compose.project=catraca -q` não imprime nada
   - `docker network ls --filter label=com.docker.compose.project=catraca -q` não imprime nada
   - o volume `catraca_catraca-db` continua existindo (`docker volume ls -q --filter name=catraca_catraca-db`)
@@ -284,12 +284,12 @@ Each gate must pass for the feature to be considered ready.
 - then:
   - `docker ps -a --filter label=com.docker.compose.project=catraca-gates -q` não imprime nada
   - `docker volume ls --filter label=com.docker.compose.project=catraca-gates -q` não imprime nada
-  - `curl -s http://localhost:3000/health` continua respondendo `{"status":"ok"}`
+  - `curl -s http://localhost:3100/health` continua respondendo `{"status":"ok"}`
   - a consulta de CLI-SEED-02 continua retornando as mesmas 3 linhas
 
 ## UI
 
-**Verification mode:** Render the pages in a browser at `http://localhost:3000`, drive them with user-like inputs (typing, clicks); assert visible text, form state and navigation (URL).
+**Verification mode:** Render the pages in a browser at `http://localhost:3100`, drive them with user-like inputs (typing, clicks); assert visible text, form state and navigation (URL).
 
 ### Cadastro
 
@@ -391,8 +391,8 @@ Each gate must pass for the feature to be considered ready.
 - given: checkout com todo o conteúdo versionado
 - when: ler a seção "Endereços" do `README.md`
 - then:
-  - informa `$WEB` como `http://localhost:3000`
-  - informa `$API` como `http://localhost:3000`
+  - informa `$WEB` como `http://localhost:3100`
+  - informa `$API` como `http://localhost:3100`
 
 #### `REPO-README-03` — credenciais
 - given: checkout com todo o conteúdo versionado
@@ -427,11 +427,11 @@ Each gate must pass for the feature to be considered ready.
 ### Subida a partir de clone limpo
 
 #### `E2E-BOOTSTRAP-01` — clone limpo, um comando, seed carregada
-- given: nenhum contêiner, rede ou volume do projeto compose `catraca` existe; porta 3000 livre; diretório vazio `$DIR`
+- given: nenhum contêiner, rede ou volume do projeto compose `catraca` existe; porta 3100 livre; diretório vazio `$DIR`
 - when: `git clone <repo> "$DIR" && cd "$DIR" && ./scripts/up.sh`
 - then:
   - o comando termina com código 0, sem nenhum passo adicional (nenhum `npm install`, nenhum `.env` criado)
-  - `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/` imprime `200`
+  - `curl -s -o /dev/null -w "%{http_code}" http://localhost:3100/` imprime `200`
   - `POST /entrar` com a conta `A` responde 302 com `Location: /organizador`
   - `POST /entrar` com a conta `B` responde 302 com `Location: /organizador`
   - `POST /entrar` com a conta `P` responde 302 com `Location: /`

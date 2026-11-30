@@ -7,7 +7,7 @@
 Estas condições descrevem o ambiente em que os itens deste contrato são exercitados. Produzi-las faz parte da entrega da feature, junto com a implementação: um contrato cujos pré-requisitos ainda não estão satisfeitos não está falhando, ainda está sendo construído. Depois de entregue a feature, qualquer condição ausente interrompe a execução dos itens até ser restaurada.
 
 **Runtime services:**
-- o produto está no ar via `./scripts/up.sh` (projeto compose `catraca`), respondendo em `http://localhost:3000` (`$API` = `$WEB`), no modo padrão: gateway simulado com `GATEWAY_DELAY_SCALE=1` (atrasos do brief, sem redução)
+- o produto está no ar via `./scripts/up.sh` (projeto compose `catraca`), respondendo em `http://localhost:3100` (`$API` = `$WEB`), no modo padrão: gateway simulado com `GATEWAY_DELAY_SCALE=1` (atrasos do brief, sem redução)
 - o worker do gateway roda dentro do serviço `app`, iniciado pela subida
 - o banco é acessível por `docker compose exec -T db psql -U catraca -d catraca -tAc '<sql>'`, com as migrações `001`, `002` e `003` aplicadas
 - no host: `bash`, `curl`, `seq`, `xargs`, `sort`, `uniq` e um navegador (itens E2E que usam a área de organizador de F02)
@@ -29,7 +29,7 @@ Estas condições descrevem o ambiente em que os itens deste contrato são exerc
 Os eventos `$EV_*`, `$E4` e `$E5` existem como resultado da área de organizador de F02 (criar e publicar como A) ou como linhas equivalentes na tabela `events`; o id de cada um fica no handle de mesmo nome.
 
 **Configuration:**
-- `PARTNER_API_KEY=catraca-parceiro-2026` (valor padrão documentado no README); nos itens, `$KEY` é esse valor e `$API=http://localhost:3000`
+- `PARTNER_API_KEY=catraca-parceiro-2026` (valor padrão documentado no README); nos itens, `$KEY` é esse valor e `$API=http://localhost:3100`
 - `GATEWAY_DELAY_SCALE=1` no produto; valor reduzido apenas dentro de `./scripts/gates.sh`
 - fuso único `America/Sao_Paulo`; `startsAt` com deslocamento `-03:00`
 
@@ -61,7 +61,7 @@ Cada gate precisa passar para a feature ser considerada pronta.
 
 ## HTTP API
 
-**Verification mode:** Enviar a requisição HTTP com `curl` para `http://localhost:3000`; conferir status, corpo e, quando indicado, o efeito persistido direto por SQL (`docker compose exec -T db psql -U catraca -d catraca -tAc '<sql>'`).
+**Verification mode:** Enviar a requisição HTTP com `curl` para `http://localhost:3100`; conferir status, corpo e, quando indicado, o efeito persistido direto por SQL (`docker compose exec -T db psql -U catraca -d catraca -tAc '<sql>'`).
 
 ### Autenticação por chave
 

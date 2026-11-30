@@ -12,7 +12,7 @@ built. Once the feature is delivered, any missing condition halts item
 execution until it is restored.
 
 **Runtime services:**
-- o produto está no ar pelo comando `./scripts/up.sh`, no modo padrão, respondendo em `http://localhost:3000` (`curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/health` → `200`), com as migrações `001` e `002` aplicadas e a seed carregada
+- o produto está no ar pelo comando `./scripts/up.sh`, no modo padrão, respondendo em `http://localhost:3100` (`curl -s -o /dev/null -w "%{http_code}" http://localhost:3100/health` → `200`), com as migrações `001` e `002` aplicadas e a seed carregada
 - o banco é acessível por `docker compose exec -T db psql -U catraca -d catraca` a partir da raiz do repositório
 - Docker disponível para `./scripts/gates.sh` (projeto compose isolado `catraca-gates`)
 - `curl` com suporte a cookie jar (`-c`/`-b`) e um navegador para os itens de UI
@@ -27,7 +27,7 @@ execution until it is restored.
 - Cada item parte do estado declarado; um item que publica ou edita um desses eventos deixa-o alterado, e itens posteriores que exigem o estado original recebem uma cópia nova com o mesmo estado declarado.
 
 **Configuration:**
-- `WEB=http://localhost:3000`
+- `WEB=http://localhost:3100`
 - `PSQL="docker compose exec -T db psql -U catraca -d catraca -At -c"` (consultas de efeito persistido)
 - `FUTURO` = data e hora 30 dias à frente às 21:00 no formato `AAAA-MM-DDTHH:MM` (macOS: `date -v+30d +%Y-%m-%dT21:00`; Linux: `date -d '+30 days' +%Y-%m-%dT21:00`)
 - `ONTEM` = data de ontem às 21:00 no formato `AAAA-MM-DDTHH:MM` (macOS: `date -v-1d +%Y-%m-%dT21:00`; Linux: `date -d yesterday +%Y-%m-%dT21:00`)
@@ -59,7 +59,7 @@ Each gate must pass for the feature to be considered ready.
 
 ## HTTP API
 
-**Verification mode:** Send an HTTP request with `curl` to `http://localhost:3000` (cookie jar for the session, form-urlencoded body for POSTs); assert response status, `Location` header, HTML body text, and any direct persisted side-effect through `$PSQL`.
+**Verification mode:** Send an HTTP request with `curl` to `http://localhost:3100` (cookie jar for the session, form-urlencoded body for POSTs); assert response status, `Location` header, HTML body text, and any direct persisted side-effect through `$PSQL`.
 
 ### Criar evento
 
@@ -272,7 +272,7 @@ Each gate must pass for the feature to be considered ready.
 
 ## UI
 
-**Verification mode:** Render the pages in a browser at `http://localhost:3000`, drive them with user-like inputs (clicks, typing); assert visible text, form state and navigation.
+**Verification mode:** Render the pages in a browser at `http://localhost:3100`, drive them with user-like inputs (clicks, typing); assert visible text, form state and navigation.
 
 ### Criar evento
 

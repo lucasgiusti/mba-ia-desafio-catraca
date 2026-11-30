@@ -12,7 +12,7 @@ built. Once the feature is delivered, any missing condition halts item
 execution until it is restored.
 
 **Runtime services:**
-- o produto está no ar em `http://localhost:3000` (`$WEB` = `$API`), subido por `./scripts/up.sh`, no modo padrão (gateway simulado, sem atraso reduzido)
+- o produto está no ar em `http://localhost:3100` (`$WEB` = `$API`), subido por `./scripts/up.sh`, no modo padrão (gateway simulado, sem atraso reduzido)
 - o banco do produto é consultável por `docker compose exec -T db psql -U catraca -d catraca -c '<SQL>'`
 - um navegador está disponível para os itens de UI; para os itens HTTP, `curl` com cookie jar (`-c`/`-b`) mantém a sessão aberta pelo formulário de `/entrar`
 - Docker está disponível para `./scripts/gates.sh`
