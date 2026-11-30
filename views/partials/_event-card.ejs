@@ -2,5 +2,5 @@
   <h2><%= event.name %></h2>
   <p><%= formatDateTime(event.startsAt) %> · <%= event.venue %></p>
   <p><%= formatCents(event.priceCents) %></p>
-  <%# F04 encaixa aqui o formulário de compra ou "Ingressos esgotados" (usa `available`). %>
+  <%- include('../storefront/_offer', { event, offer: event.offer }) %>
 </article>
