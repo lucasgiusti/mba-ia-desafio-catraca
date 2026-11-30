@@ -32,15 +32,17 @@ Teste local lado a lado (outro worktree já usando a porta 4100): `COMPOSE_PROJE
   - `src/migrate.js` + `src/migrations/NNN_*.sql` — migrações versionadas, aplicadas em ordem, cada uma em sua transação, registradas em `schema_migrations`.
   - `src/auth/` — senha (`scrypt`), contas, rotas de `/cadastro`, `/entrar`, `/sair` e middlewares `loadCurrentUser`, `requireOrganizer`, `requireParticipant`.
   - `src/events/` (F02) — `seats.js` (`getSeats`, regra R05), `repository.js` (eventos, `listOnSaleEvents`, `findEventForUpdate`), `ownership.js` (`loadOwnedEvent`, 404 sem dados), `validation.js`, `format.js` (`R$ 1.234,56`, `dd/mm/aaaa HH:MM`), `routes.js` (área de organizador), `showcase.js` (vitrine `/`).
+  - `src/sales/` (F03) — `purchase.js` (`purchaseTicket`, único caminho de compra, usado pela API e pela vitrine), `errors.js` (`PurchaseError`: `invalid_card`, `event_not_available`, `sold_out`), `gateway.js` (gateway simulado, decisão na compra), `gateway-worker.js` (aplica a resposta a cada 500 ms, só em ingresso `pending`), `tickets.js` (`findTicketById`).
+  - `src/partner-api/` (F03) — `/api/partner/*`: chave `X-Api-Key` antes do corpo; ordem de erros 401 → 422 → 404 → 409.
   - Página de gestão `views/organizer/manage.ejs`: encaixes `_cancel.ejs` (F05), `_checkin.ejs` (F06), `_dashboard.ejs` (F07); cartão da vitrine `views/partials/_event-card.ejs` recebe `available` (F04).
   - `views/partials/header.ejs` e `footer.ejs` — layout de toda página (`<%- include('partials/header') %>`); `views/errors/403|404|500.ejs`.
   - `test/helpers.js` — `setupDb`, `resetDb`, `createUser`, `agent`, `loginAs`, `closeDb`; um arquivo `test/f0N-*.test.js` por feature, dados de teste por SQL, sem dependência de ordem entre arquivos.
 - SQL escrito à mão (sem ORM). Nunca edite uma migração já commitada: crie a próxima. Dono de cada migração: `001_users.sql` (F01), `002_events_tickets.sql` (F02), `003_gateway.sql` (F03).
-- Concorrência: toda operação que lê vagas e depois grava (compra, mudança de lotação, cancelamento) roda em `withTransaction` com `SELECT ... FROM events WHERE id = $1 FOR UPDATE` como primeiro comando, no mesmo `client`.
+- Concorrência: toda operação que lê vagas e depois grava (compra, mudança de lotação, cancelamento) roda em `withTransaction` com `SELECT ... FROM events WHERE id = $1 FOR UPDATE` como primeiro comando, no mesmo `client`. Isso garante R07 sob compras simultâneas (provado por `test/f03-concurrency.test.js`, 10 rajadas de 30 compras em lotação 5); a resposta do gateway muda status só de ingresso `pending`.
 - Toda rota sob `/organizador` já está protegida por `app.use('/organizador', requireOrganizer)`; rotas novas da área só precisam ser montadas depois dele.
 - Textos de interface e códigos de erro da API são os literais do PRD/brief (ex.: `Ingressos esgotados`, `sold_out`, `Entrada liberada`). Não parafraseie.
 - Formulários: `application/x-www-form-urlencoded`; campos de conta `nome`, `email`, `senha`.
-- Gateway de pagamento simulado dentro do produto, sem nenhuma chave; `GATEWAY_DELAY_SCALE` (1 no produto, 0.01 nos gates) só encurta atrasos em teste.
+- Gateway de pagamento simulado dentro do produto, sem nenhuma chave; `GATEWAY_DELAY_SCALE` (1 no produto, 0.01 nos gates) só encurta atrasos em teste; nunca mude o valor do produto no `compose.yaml`.
 - Fuso: `TZ=America/Sao_Paulo` nos contêineres.
 - Commits em pt-BR, `feat(F0N): ...`, um por fase do plano da feature.
 
