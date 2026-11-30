@@ -1,1 +1,10 @@
-<%# Encaixe de F06 (check-in): vazio em F02. %>
+<%# Check-in (F06): campo disponível em qualquer estado do evento; a lista de R10 decide. %>
+<section class="checkin">
+  <h2>Check-in</h2>
+  <% if (locals.checkinMessage) { %><p class="checkin-resultado" role="status"><%= checkinMessage %></p><% } %>
+  <form method="post" action="/organizador/eventos/<%= event.id %>/checkin">
+    <label for="checkin-code">Código do ingresso</label>
+    <input id="checkin-code" name="code" type="text" autocomplete="off">
+    <button type="submit">Fazer check-in</button>
+  </form>
+</section>
