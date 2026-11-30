@@ -5,10 +5,11 @@ import cookieSession from 'cookie-session';
 import { config } from './config.js';
 import { query } from './db.js';
 import { authRouter } from './auth/routes.js';
-import { loadCurrentUser, requireOrganizer, requireParticipant } from './auth/middleware.js';
+import { loadCurrentUser, requireOrganizer } from './auth/middleware.js';
 import { organizerRouter } from './events/routes.js';
 import { showcaseRouter } from './events/showcase.js';
 import { partnerRouter } from './partner-api/router.js';
+import { storefrontRouter } from './storefront/routes.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -52,10 +53,8 @@ export function createApp() {
   // Vitrine (F02); F04 encaixa a compra no cartão do evento.
   app.use(showcaseRouter);
 
-  // Ponto de montagem: "Meus ingressos" real (F04) substitui a página provisória.
-  app.get('/meus-ingressos', requireParticipant, (req, res) => {
-    res.render('participant/tickets', { title: 'Meus ingressos' });
-  });
+  // Compra na vitrine e "Meus ingressos" (F04).
+  app.use(storefrontRouter);
 
   app.use((req, res) => {
     if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'not_found' });

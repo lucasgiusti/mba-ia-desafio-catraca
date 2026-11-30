@@ -1,0 +1,11 @@
+<% if (offer === 'form') { %>
+  <form method="post" action="/eventos/<%= event.id %>/comprar">
+    <label for="card-<%= event.id %>">Número do cartão</label>
+    <input id="card-<%= event.id %>" name="cardNumber" inputmode="numeric" autocomplete="off" required>
+    <button type="submit">Comprar</button>
+  </form>
+<% } else if (offer === 'login') { %>
+  <p><a href="/entrar">Entre para comprar</a></p>
+<% } else if (offer === 'sold_out') { %>
+  <p>Ingressos esgotados</p>
+<% } %>
