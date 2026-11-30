@@ -18,7 +18,7 @@ A Catraca vende ingressos para eventos pequenos. A fonte de verdade dos requisit
 
 Nenhum Node é necessário na máquina para rodar o produto: tudo roda em contêiner. Nenhum arquivo `.env` é lido ou exigido.
 
-Teste local lado a lado (outro worktree já usando a porta 4100): `COMPOSE_PROJECT_NAME=catraca-<feature> APP_PORT=<porta> ./scripts/up.sh` e o mesmo prefixo no `./scripts/down.sh`. O padrão do produto não muda.
+Teste local lado a lado (outro worktree já usando a porta 4100): `COMPOSE_PROJECT_NAME=catraca-<feature> APP_PORT=<porta> ./scripts/up.sh` e o mesmo prefixo no `./scripts/down.sh`. O padrão do produto não muda. Gates em paralelo noutro worktree: `GATES_PROJECT=catraca-gates-<feature> ./scripts/gates.sh`.
 
 ## Stack e convenções do esqueleto
 
